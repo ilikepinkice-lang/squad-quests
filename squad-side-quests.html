@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Squad Side Quests</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #1a1a1a;
+    --bg3: #222;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #f0ede8;
+    --muted: #888;
+    --gold: #e8a020;
+    --gold-dim: #7a5010;
+    --teal: #1daa7a;
+    --teal-dim: #0a4a33;
+    --coral: #e05530;
+    --coral-dim: #6a2810;
+    --purple: #8877ee;
+    --purple-dim: #3a3070;
+    --blue: #4488dd;
+  }
+
+  html { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 16px; }
+  body { min-height: 100vh; }
+
+  .app { max-width: 680px; margin: 0 auto; padding: 0 20px 80px; }
+
+  /* Header */
+  .header { padding: 2rem 0 1.5rem; }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 42px; letter-spacing: 3px; color: var(--text); line-height: 1; }
+  .logo span { color: var(--gold); }
+  .date-badge { background: var(--bg3); border: 0.5px solid var(--border); border-radius: 20px; padding: 6px 14px; font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .xp-section { margin-top: 1rem; }
+  .xp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .xp-label { font-size: 12px; color: var(--muted); }
+  .level-badge { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 1px; color: var(--gold); background: rgba(232,160,32,0.12); border: 0.5px solid rgba(232,160,32,0.3); border-radius: 4px; padding: 2px 8px; }
+  .xp-track { height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, var(--gold), #f5c060); border-radius: 2px; transition: width 0.8s cubic-bezier(0.16,1,0.3,1); }
+
+  /* Reset Banner */
+  .reset-banner { background: rgba(29,170,122,0.1); border: 0.5px solid rgba(29,170,122,0.3); border-radius: 10px; padding: 10px 16px; margin-bottom: 1.5rem; font-size: 13px; color: var(--teal); display: none; }
+  .reset-banner.show { display: block; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 1.5rem; border-bottom: 0.5px solid var(--border); padding-bottom: 0; }
+  .tab { padding: 8px 18px; border: none; background: transparent; color: var(--muted); font-size: 14px; font-family: 'DM Sans', sans-serif; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all 0.15s; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* Stats Row */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 10px; padding: 14px; }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .stat-val { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; color: var(--text); line-height: 1; }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Daily Quest Banner */
+  .daily-banner { background: var(--bg2); border: 0.5px solid var(--gold-dim); border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; display: flex; gap: 14px; align-items: center; }
+  .daily-icon { font-size: 28px; flex-shrink: 0; }
+  .daily-info { flex: 1; }
+  .daily-tag { font-size: 10px; color: var(--gold); text-transform: uppercase; letter-spacing: 1px; font-weight: 500; margin-bottom: 3px; }
+  .daily-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .daily-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .daily-xp { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--gold); flex-shrink: 0; }
+
+  /* Filter bar */
+  .filter-bar { display: flex; gap: 6px; margin-bottom: 1rem; flex-wrap: wrap; }
+  .filter-btn { padding: 5px 12px; border-radius: 20px; border: 0.5px solid var(--border); background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .filter-btn:hover { border-color: var(--border2); color: var(--text); }
+  .filter-btn.active { background: var(--bg3); border-color: var(--border2); color: var(--text); }
+
+  /* Quest Cards */
+  .quest-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 8px; transition: border-color 0.15s, opacity 0.2s; }
+  .quest-card:hover { border-color: var(--border2); }
+  .quest-card.completed { opacity: 0.45; }
+  .quest-card.daily-highlight { border-color: rgba(232,160,32,0.3); }
+  .quest-top { display: flex; align-items: flex-start; gap: 12px; }
+  .quest-emoji { font-size: 22px; flex-shrink: 0; width: 32px; text-align: center; margin-top: 1px; }
+  .quest-body { flex: 1; min-width: 0; }
+  .quest-name { font-size: 15px; font-weight: 500; color: var(--text); }
+  .quest-desc { font-size: 12px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .quest-badges { display: flex; gap: 5px; margin-top: 8px; flex-wrap: wrap; }
+  .badge { font-size: 10px; padding: 2px 8px; border-radius: 20px; font-weight: 500; letter-spacing: 0.3px; }
+  .b-xp { background: rgba(232,160,32,0.15); color: var(--gold); }
+  .b-easy { background: rgba(29,170,122,0.15); color: var(--teal); }
+  .b-medium { background: rgba(68,136,221,0.15); color: var(--blue); }
+  .b-hard { background: rgba(224,85,48,0.15); color: var(--coral); }
+  .b-legendary { background: rgba(136,119,238,0.15); color: var(--purple); }
+  .b-type { background: rgba(255,255,255,0.06); color: var(--muted); }
+  .b-daily { background: rgba(232,160,32,0.2); color: var(--gold); }
+  .check-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border2); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; color: var(--muted); font-size: 14px; }
+  .check-btn:hover { border-color: var(--teal); color: var(--teal); }
+  .check-btn.done { background: var(--teal); border-color: var(--teal); color: #fff; }
+
+  /* Countdown */
+  .countdown-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 1.5rem; font-size: 12px; color: var(--muted); }
+  .countdown-icon { font-size: 14px; }
+  .countdown-time { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  /* Squad */
+  .squad-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+  .squad-title { font-size: 14px; color: var(--muted); }
+  .squad-add-btn { padding: 6px 14px; border-radius: 20px; border: 0.5px solid var(--border2); background: transparent; color: var(--text); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+  .squad-add-btn:hover { background: var(--bg3); }
+  .squad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 1rem; }
+  .squad-card { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px 12px; text-align: center; position: relative; }
+  .squad-card.top { border-color: rgba(232,160,32,0.4); }
+  .crown { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); font-size: 18px; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 16px; }
+  .member-name { font-size: 13px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .member-xp { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1px; margin-top: 2px; }
+  .member-bar { height: 2px; background: var(--bg3); border-radius: 1px; margin-top: 8px; overflow: hidden; }
+  .member-bar-fill { height: 100%; border-radius: 1px; transition: width 0.6s ease; }
+  .remove-btn { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg3); border: none; color: var(--muted); font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; }
+  .squad-card:hover .remove-btn { opacity: 1; }
+  .add-form { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 1rem; display: none; }
+  .add-form.show { display: block; }
+  .add-form input { width: 100%; background: var(--bg3); border: 0.5px solid var(--border2); border-radius: 8px; padding: 10px 14px; color: var(--text); font-size: 14px; font-family: 'DM Sans', sans-serif; margin-bottom: 10px; }
+  .add-form input:focus { outline: none; border-color: var(--gold); }
+  .add-form-btns { display: flex; gap: 8px; }
+  .btn-primary { padding: 9px 20px; border-radius: 8px; background: var(--gold); color: #1a1000; border: none; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+  .btn-ghost { padding: 9px 20px; border-radius: 8px; background: transparent; border: 0.5px solid var(--border2); color: var(--muted); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+
+  /* Spin */
+  .spin-wrap { text-align: center; padding: 1rem 0; }
+  .spin-heading { font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 2px; margin-bottom: 4px; }
+  .spin-sub { font-size: 13px; color: var(--muted); margin-bottom: 2rem; }
+  .wheel-container { position: relative; width: 260px; height: 260px; margin: 0 auto 2rem; }
+  .wheel-pointer { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); z-index: 10; }
+  .wheel-pointer svg { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+  canvas#wheelCanvas { border-radius: 50%; display: block; }
+  .spin-btn { padding: 12px 40px; border-radius: 30px; background: var(--gold); color: #1a1000; border: none; font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 2px; cursor: pointer; transition: transform 0.1s, opacity 0.2s; }
+  .spin-btn:hover { transform: scale(1.03); }
+  .spin-btn:active { transform: scale(0.97); }
+  .spin-btn:disabled { opacity: 0.4; cursor: default; transform: none; }
+  .spin-result-card { background: var(--bg2); border: 0.5px solid var(--border2); border-radius: 12px; padding: 1.25rem; margin-top: 1.5rem; text-align: left; display: none; }
+  .spin-result-card.show { display: block; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(8px); } to { opacity:1; transform: translateY(0); } }
+  .spin-result-label { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--gold); margin-bottom: 6px; }
+  .spin-result-name { font-size: 18px; font-weight: 500; color: var(--text); }
+  .spin-result-desc { font-size: 13px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+  .spin-result-meta { display: flex; gap: 8px; margin-top: 10px; }
+  .do-this-btn { margin-top: 12px; width: 100%; padding: 10px; border-radius: 8px; background: rgba(232,160,32,0.15); border: 0.5px solid rgba(232,160,32,0.3); color: var(--gold); font-size: 13px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background 0.15s; }
+  .do-this-btn:hover { background: rgba(232,160,32,0.25); }
+
+  /* History */
+  .history-empty { text-align: center; padding: 3rem; color: var(--muted); font-size: 14px; }
+  .history-item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 0.5px solid var(--border); }
+  .history-emoji { font-size: 20px; width: 28px; text-align: center; }
+  .history-info { flex: 1; }
+  .history-name { font-size: 14px; font-weight: 500; color: var(--text); }
+  .history-date { font-size: 11px; color: var(--muted); }
+  .history-xp { font-family: 'Bebas Neue', sans-serif; font-size: 16px; color: var(--gold); }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .logo { font-size: 32px; }
+    .stats-row { grid-template-columns: repeat(3,1fr); gap: 6px; }
+    .stat-val { font-size: 22px; }
+    .squad-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-top">
+      <div class="logo">Squad<span>.</span>Quests</div>
+      <div class="date-badge" id="dateBadge"></div>
+    </div>
+    <div class="xp-section">
+      <div class="xp-row">
+        <span class="xp-label" id="xpLabel">0 XP total</span>
+        <span class="level-badge" id="levelLabel">LVL 1</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Daily reset banner -->
+  <div class="reset-banner" id="resetBanner">
+    ✦ New day, new quests unlocked! Yesterday's completions have been archived.
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('quests',this)">Quests</button>
+    <button class="tab" onclick="showTab('squad',this)">Squad</button>
+    <button class="tab" onclick="showTab('spin',this)">Spin</button>
+    <button class="tab" onclick="showTab('history',this)">History</button>
+  </div>
+
+  <!-- QUESTS TAB -->
+  <div id="quests" class="section active">
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Today</div>
+        <div class="stat-val" id="statToday">0</div>
+        <div class="stat-sub">completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Remaining</div>
+        <div class="stat-val" id="statLeft">0</div>
+        <div class="stat-sub">quests</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">XP Today</div>
+        <div class="stat-val" id="statXP">0</div>
+        <div class="stat-sub">points</div>
+      </div>
+    </div>
+
+    <!-- Daily quest highlight -->
+    <div class="daily-banner" id="dailyBanner">
+      <div class="daily-icon" id="dailyIcon">⭐</div>
+      <div class="daily-info">
+        <div class="daily-tag">★ Daily Challenge</div>
+        <div class="daily-name" id="dailyName">Loading...</div>
+        <div class="daily-desc" id="dailyDesc"></div>
+      </div>
+      <div class="daily-xp" id="dailyXpBadge">+0 XP</div>
+    </div>
+
+    <!-- Countdown -->
+    <div class="countdown-bar">
+      <span class="countdown-icon">⏱</span>
+      <span>Resets in</span>
+      <span class="countdown-time" id="countdown">—</span>
+    </div>
+
+    <!-- Filter -->
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterQuests('all',this)">All</button>
+      <button class="filter-btn" onclick="filterQuests('Adventure',this)">🏕 Adventure</button>
+      <button class="filter-btn" onclick="filterQuests('Food & Drink',this)">🍜 Food</button>
+      <button class="filter-btn" onclick="filterQuests('Creative',this)">✏️ Creative</button>
+      <button class="filter-btn" onclick="filterQuests('Social',this)">🤝 Social</button>
+      <button class="filter-btn" onclick="filterQuests('Challenge',this)">🔥 Challenge</button>
+    </div>
+
+    <div id="questList"></div>
+  </div>
+
+  <!-- SQUAD TAB -->
+  <div id="squad" class="section">
+    <div class="squad-header">
+      <span class="squad-title" id="squadCount">0 members</span>
+      <button class="squad-add-btn" onclick="toggleAddForm()">+ Add member</button>
+    </div>
+    <div class="add-form" id="addForm">
+      <input id="memberInput" placeholder="Squad member name..." maxlength="20" />
+      <div class="add-form-btns">
+        <button class="btn-primary" onclick="addMember()">Add to squad</button>
+        <button class="btn-ghost" onclick="toggleAddForm()">Cancel</button>
+      </div>
+    </div>
+    <div class="squad-grid" id="squadGrid"></div>
+  </div>
+
+  <!-- SPIN TAB -->
+  <div id="spin" class="section">
+    <div class="spin-wrap">
+      <div class="spin-heading">Quest Roulette</div>
+      <div class="spin-sub">Let fate decide your next adventure</div>
+      <div class="wheel-container">
+        <div class="wheel-pointer">
+          <svg width="24" height="28" viewBox="0 0 24 28">
+            <polygon points="12,28 0,0 24,0" fill="#e8a020"/>
+          </svg>
+        </div>
+        <canvas id="wheelCanvas" width="260" height="260"></canvas>
+      </div>
+      <button class="spin-btn" id="spinBtn" onclick="spinWheel()">SPIN</button>
+      <div class="spin-result-card" id="spinResult">
+        <div class="spin-result-label">Your quest awaits</div>
+        <div class="spin-result-name" id="srName"></div>
+        <div class="spin-result-desc" id="srDesc"></div>
+        <div class="spin-result-meta" id="srMeta"></div>
+        <button class="do-this-btn" onclick="acceptSpinQuest()">Accept this quest →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="history" class="section">
+    <div id="historyList"></div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const ALL_QUESTS = [
+  {id:1, name:"Coffee Shop Crawl", desc:"Visit 3 different cafes in one day and rate each one.", icon:"☕", xp:150, diff:"Easy", type:"Food & Drink"},
+  {id:2, name:"Sunrise Mission", desc:"Wake up and watch the sunrise together somewhere scenic.", icon:"🌅", xp:200, diff:"Easy", type:"Adventure"},
+  {id:3, name:"Cook a Cuisine", desc:"Pick a country none of you know well and cook an entire meal from that culture.", icon:"🍜", xp:250, diff:"Easy", type:"Food & Drink"},
+  {id:4, name:"Thrift Flip", desc:"Each person buys one thrift store item under $5 and transforms it into something new.", icon:"🧵", xp:300, diff:"Medium", type:"Creative"},
+  {id:5, name:"Hike the Unknown", desc:"Find a trail none of you have done and complete it without turning back.", icon:"⛰️", xp:350, diff:"Medium", type:"Adventure"},
+  {id:6, name:"No Phone Day", desc:"Spend 4 hours together with zero phones. Plan it old-school.", icon:"📵", xp:400, diff:"Medium", type:"Social"},
+  {id:7, name:"Karaoke with Strangers", desc:"Perform karaoke at a bar where you know absolutely nobody.", icon:"🎤", xp:350, diff:"Medium", type:"Social"},
+  {id:8, name:"Volunteer Morning", desc:"Show up and volunteer at a local organization for a full morning.", icon:"🤝", xp:400, diff:"Medium", type:"Social"},
+  {id:9, name:"Night Swim", desc:"Find a body of water — lake, pool, or ocean — and swim after dark.", icon:"🌙", xp:450, diff:"Hard", type:"Adventure"},
+  {id:10, name:"Road Trip Roulette", desc:"Pick a direction, drive for 1 hour, explore wherever you end up.", icon:"🚗", xp:500, diff:"Hard", type:"Adventure"},
+  {id:11, name:"Open Mic Night", desc:"Write an original song or poem together. Perform it at an open mic.", icon:"🎸", xp:600, diff:"Hard", type:"Creative"},
+  {id:12, name:"48hr Micro Business", desc:"Start and sell something — a craft, service, or baked goods — within 48 hours.", icon:"💰", xp:700, diff:"Legendary", type:"Challenge"},
+  {id:13, name:"All Night Sunrise", desc:"Stay up all night together and greet the sunrise as a group.", icon:"🌠", xp:500, diff:"Hard", type:"Adventure"},
+  {id:14, name:"Escape Room No Hints", desc:"Complete an escape room without using any hints. Real mode only.", icon:"🔐", xp:550, diff:"Hard", type:"Challenge"},
+  {id:15, name:"Urban Sketching", desc:"Bring sketchbooks to a public place and draw 3 scenes each.", icon:"✏️", xp:250, diff:"Easy", type:"Creative"},
+  {id:16, name:"Farmer's Market Cook-Off", desc:"Each person buys 3 ingredients from a farmer's market and you all cook one dish together.", icon:"🥬", xp:300, diff:"Easy", type:"Food & Drink"},
+  {id:17, name:"Cold Plunge Challenge", desc:"Find a cold body of water or a cold shower challenge. Everyone must do it.", icon:"🧊", xp:400, diff:"Medium", type:"Challenge"},
+  {id:18, name:"Stranger Portrait", desc:"Approach 3 strangers and ask to sketch or photograph their portrait. Get their permission.", icon:"📸", xp:450, diff:"Hard", type:"Creative"},
+  {id:19, name:"Dumpster Garden", desc:"Find discarded items and build a small garden or art piece from them.", icon:"🌱", xp:350, diff:"Medium", type:"Creative"},
+  {id:20, name:"Blind Restaurant", desc:"Let the GPS pick a random restaurant in town. You must order without reading reviews.", icon:"🎲", xp:200, diff:"Easy", type:"Food & Drink"},
+];
+
+const AVATAR_COLORS = [
+  {bg:'rgba(29,170,122,0.2)', fg:'#1daa7a'},
+  {bg:'rgba(232,160,32,0.2)', fg:'#e8a020'},
+  {bg:'rgba(136,119,238,0.2)', fg:'#8877ee'},
+  {bg:'rgba(224,85,48,0.2)', fg:'#e05530'},
+  {bg:'rgba(68,136,221,0.2)', fg:'#4488dd'},
+];
+
+const BAR_COLORS = ['#1daa7a','#e8a020','#8877ee','#e05530','#4488dd'];
+
+// ─────────────────────────────────────────────
+// STATE (persisted in localStorage)
+// ─────────────────────────────────────────────
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('sqState') || 'null'); } catch(e) { return null; }
+}
+
+function saveState() {
+  localStorage.setItem('sqState', JSON.stringify(state));
+}
+
+let state;
+const raw = loadState();
+const todayStr = today();
+
+if (!raw || raw.date !== todayStr) {
+  // Archive yesterday's completions
+  const prevHistory = raw ? (raw.history || []) : [];
+  if (raw && raw.completedToday && raw.completedToday.length > 0) {
+    raw.completedToday.forEach(id => {
+      const q = ALL_QUESTS.find(x => x.id === id);
+      if (q) prevHistory.unshift({ id: q.id, name: q.name, icon: q.icon, xp: q.xp, date: raw.date });
+    });
+  }
+
+  state = {
+    date: todayStr,
+    completedToday: [],
+    totalXP: raw ? (raw.totalXP || 0) : 0,
+    dailyQuestId: pickDailyQuest(raw),
+    squad: raw ? (raw.squad || [{name:'You',xp:0},{name:'Alex',xp:0},{name:'Jordan',xp:0}]) : [{name:'You',xp:0},{name:'Alex',xp:0},{name:'Jordan',xp:0}],
+    history: prevHistory,
+    showResetBanner: !!raw,
+  };
+  saveState();
+} else {
+  state = raw;
+  state.showResetBanner = false;
+}
+
+function pickDailyQuest(raw) {
+  // rotate daily quest based on date
+  const d = new Date();
+  const seed = d.getFullYear() * 10000 + (d.getMonth()+1) * 100 + d.getDate();
+  return ALL_QUESTS[seed % ALL_QUESTS.length].id;
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+let currentFilter = 'all';
+let spinResult = null;
+
+function init() {
+  document.getElementById('dateBadge').textContent = new Date().toLocaleDateString('en-US', {weekday:'short', month:'short', day:'numeric'});
+
+  if (state.showResetBanner) {
+    document.getElementById('resetBanner').classList.add('show');
+    setTimeout(() => document.getElementById('resetBanner').classList.remove('show'), 5000);
+  }
+
+  renderDailyBanner();
+  renderQuests();
+  renderSquad();
+  drawWheel();
+  renderHistory();
+  updateHeader();
+  startCountdown();
+}
+
+// ─────────────────────────────────────────────
+// HEADER
+// ─────────────────────────────────────────────
+function updateHeader() {
+  const maxXP = ALL_QUESTS.reduce((s,q) => s+q.xp, 0);
+  const pct = Math.min(100, (state.totalXP / (maxXP * 0.5)) * 100);
+  const lvl = Math.floor(state.totalXP / 500) + 1;
+  document.getElementById('xpFill').style.width = pct + '%';
+  document.getElementById('xpLabel').textContent = state.totalXP.toLocaleString() + ' XP total';
+  document.getElementById('levelLabel').textContent = 'LVL ' + lvl;
+}
+
+// ─────────────────────────────────────────────
+// COUNTDOWN
+// ─────────────────────────────────────────────
+function startCountdown() {
+  function tick() {
+    const now = new Date();
+    const midnight = new Date(now);
+    midnight.setHours(24,0,0,0);
+    const diff = midnight - now;
+    const h = Math.floor(diff/3600000);
+    const m = Math.floor((diff%3600000)/60000);
+    const s = Math.floor((diff%60000)/1000);
+    document.getElementById('countdown').textContent =
+      String(h).padStart(2,'0') + 'h ' + String(m).padStart(2,'0') + 'm ' + String(s).padStart(2,'0') + 's';
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ─────────────────────────────────────────────
+// DAILY BANNER
+// ─────────────────────────────────────────────
+function renderDailyBanner() {
+  const q = ALL_QUESTS.find(x => x.id === state.dailyQuestId);
+  if (!q) return;
+  document.getElementById('dailyIcon').textContent = q.icon;
+  document.getElementById('dailyName').textContent = q.name;
+  document.getElementById('dailyDesc').textContent = q.desc;
+  document.getElementById('dailyXpBadge').textContent = '+' + (q.xp * 2) + ' XP';
+}
+
+// ─────────────────────────────────────────────
+// QUESTS
+// ─────────────────────────────────────────────
+function filterQuests(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQuests();
+}
+
+function renderQuests() {
+  const list = document.getElementById('questList');
+  const filtered = ALL_QUESTS.filter(q => currentFilter === 'all' || q.type === currentFilter);
+  const done = state.completedToday;
+
+  list.innerHTML = '';
+  filtered.forEach(q => {
+    const isComplete = done.includes(q.id);
+    const isDaily = q.id === state.dailyQuestId;
+    const diffClass = {Easy:'b-easy', Medium:'b-medium', Hard:'b-hard', Legendary:'b-legendary'}[q.diff] || 'b-easy';
+    const card = document.createElement('div');
+    card.className = 'quest-card' + (isComplete ? ' completed' : '') + (isDaily ? ' daily-highlight' : '');
+    card.innerHTML = `
+      <div class="quest-top">
+        <div class="quest-emoji">${q.icon}</div>
+        <div class="quest-body">
+          <div class="quest-name">${q.name}</div>
+          <div class="quest-desc">${q.desc}</div>
+          <div class="quest-badges">
+            ${isDaily ? '<span class="badge b-daily">★ Daily</span>' : ''}
+            <span class="badge b-xp">+${isDaily ? q.xp*2 : q.xp} XP</span>
+            <span class="badge ${diffClass}">${q.diff}</span>
+            <span class="badge b-type">${q.type}</span>
+          </div>
+        </div>
+        <button class="check-btn ${isComplete ? 'done' : ''}" onclick="toggleQuest(${q.id})" title="${isComplete ? 'Mark incomplete' : 'Mark complete'}">
+          ${isComplete ? '✓' : ''}
+        </button>
+      </div>`;
+    list.appendChild(card);
+  });
+
+  const todayDone = done.length;
+  document.getElementById('statToday').textContent = todayDone;
+  document.getElementById('statLeft').textContent = ALL_QUESTS.length - todayDone;
+  const todayXP = done.reduce((s,id) => {
+    const q = ALL_QUESTS.find(x=>x.id===id);
+    return q ? s + (id === state.dailyQuestId ? q.xp*2 : q.xp) : s;
+  }, 0);
+  document.getElementById('statXP').textContent = todayXP;
+}
+
+function toggleQuest(id) {
+  const q = ALL_QUESTS.find(x => x.id === id);
+  if (!q) return;
+  const isDaily = id === state.dailyQuestId;
+  const xp = isDaily ? q.xp * 2 : q.xp;
+
+  if (state.completedToday.includes(id)) {
+    state.completedToday = state.completedToday.filter(x => x !== id);
+    state.totalXP = Math.max(0, state.totalXP - xp);
+    if (state.squad.length > 0) state.squad[0].xp = Math.max(0, state.squad[0].xp - xp);
+  } else {
+    state.completedToday.push(id);
+    state.totalXP += xp;
+    const who = state.squad[Math.floor(Math.random() * state.squad.length)];
+    if (who) who.xp += xp;
+  }
+
+  saveState();
+  renderQuests();
+  renderSquad();
+  updateHeader();
+}
+
+// ─────────────────────────────────────────────
+// SQUAD
+// ─────────────────────────────────────────────
+function renderSquad() {
+  const grid = document.getElementById('squadGrid');
+  grid.innerHTML = '';
+  const maxXP = Math.max(1, ...state.squad.map(m => m.xp));
+  const sorted = [...state.squad].sort((a,b) => b.xp - a.xp);
+
+  sorted.forEach((m, i) => {
+    const origIdx = state.squad.indexOf(m);
+    const c = AVATAR_COLORS[origIdx % AVATAR_COLORS.length];
+    const barColor = BAR_COLORS[origIdx % BAR_COLORS.length];
+    const initials = m.name.trim().split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2) || '?';
+    const pct = Math.round((m.xp / maxXP) * 100);
+    const isTop = i === 0 && m.xp > 0;
+    const div = document.createElement('div');
+    div.className = 'squad-card' + (isTop ? ' top' : '');
+    div.innerHTML = `
+      ${isTop ? '<div class="crown">👑</div>' : ''}
+      <button class="remove-btn" onclick="removeMember(${origIdx})" title="Remove">×</button>
+      <div class="avatar" style="background:${c.bg};color:${c.fg}">${initials}</div>
+      <div class="member-name">${m.name}</div>
+      <div class="member-xp" style="color:${c.fg}">${m.xp.toLocaleString()} XP</div>
+      <div class="member-bar"><div class="member-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>`;
+    grid.appendChild(div);
+  });
+
+  document.getElementById('squadCount').textContent = state.squad.length + (state.squad.length === 1 ? ' member' : ' members');
+}
+
+function toggleAddForm() {
+  const f = document.getElementById('addForm');
+  f.classList.toggle('show');
+  if (f.classList.contains('show')) document.getElementById('memberInput').focus();
+}
+
+function addMember() {
+  const v = document.getElementById('memberInput').value.trim();
+  if (!v) return;
+  state.squad.push({name: v, xp: 0});
+  document.getElementById('memberInput').value = '';
+  toggleAddForm();
+  saveState();
+  renderSquad();
+}
+
+function removeMember(idx) {
+  if (state.squad.length <= 1) return;
+  state.squad.splice(idx, 1);
+  saveState();
+  renderSquad();
+}
+
+document.getElementById('memberInput').addEventListener('keydown', e => { if(e.key==='Enter') addMember(); });
+
+// ─────────────────────────────────────────────
+// SPIN WHEEL
+// ─────────────────────────────────────────────
+const SEGMENTS = [
+  {label:'Adventure', color:'#1D9E75'},
+  {label:'Food', color:'#e8a020'},
+  {label:'Creative', color:'#8877ee'},
+  {label:'Social', color:'#e05530'},
+  {label:'Challenge', color:'#4488dd'},
+  {label:'Legendary', color:'#c03070'},
+];
+
+let wheelAngle = 0;
+let isSpinning = false;
+
+function drawWheel(angle = 0) {
+  const canvas = document.getElementById('wheelCanvas');
+  const ctx = canvas.getContext('2d');
+  const cx = 130, cy = 130, r = 126;
+  const arc = (Math.PI * 2) / SEGMENTS.length;
+  ctx.clearRect(0, 0, 260, 260);
+  SEGMENTS.forEach((seg, i) => {
+    const start = i * arc - Math.PI/2 + angle;
+    const end = (i+1) * arc - Math.PI/2 + angle;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.fillStyle = seg.color;
+    ctx.fill();
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(i * arc + arc/2 - Math.PI/2 + angle);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+    ctx.font = 'bold 12px DM Sans, sans-serif';
+    ctx.fillText(seg.label, r - 10, 4);
+    ctx.restore();
+  });
+  // Center circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 22, 0, Math.PI*2);
+  ctx.fillStyle = '#0f0f0f';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(cx, cy, 16, 0, Math.PI*2);
+  ctx.fillStyle = '#e8a020';
+  ctx.fill();
+}
+
+function spinWheel() {
+  if (isSpinning) return;
+  isSpinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('spinResult').classList.remove('show');
+
+  const spinDeg = 1440 + Math.random() * 720;
+  const duration = 4000;
+  const startTime = performance.now();
+  const startAngle = wheelAngle;
+  const targetAngle = startAngle + (spinDeg * Math.PI / 180);
+
+  function animate(now) {
+    const t = Math.min((now - startTime) / duration, 1);
+    const ease = 1 - Math.pow(1 - t, 4);
+    wheelAngle = startAngle + (targetAngle - startAngle) * ease;
+    drawWheel(wheelAngle);
+    if (t < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      isSpinning = false;
+      document.getElementById('spinBtn').disabled = false;
+      showSpinResult(wheelAngle);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function showSpinResult(angle) {
+  const segArc = (Math.PI * 2) / SEGMENTS.length;
+  const normalized = ((-angle % (Math.PI*2)) + Math.PI*2 + Math.PI/2) % (Math.PI*2);
+  const idx = Math.floor(normalized / segArc) % SEGMENTS.length;
+  const seg = SEGMENTS[idx];
+
+  const typeMap = {Adventure:'Adventure', Food:'Food & Drink', Creative:'Creative', Social:'Social', Challenge:'Challenge', Legendary:'Legendary'};
+  const filterType = typeMap[seg.label] || seg.label;
+  let pool;
+  if (seg.label === 'Legendary') {
+    pool = ALL_QUESTS.filter(q => q.diff === 'Legendary');
+  } else {
+    pool = ALL_QUESTS.filter(q => q.type === filterType);
+  }
+  if (!pool.length) pool = ALL_QUESTS;
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  spinResult = pick;
+
+  document.getElementById('srName').textContent = pick.icon + ' ' + pick.name;
+  document.getElementById('srDesc').textContent = pick.desc;
+  document.getElementById('srMeta').innerHTML = `
+    <span class="badge b-xp">+${pick.xp} XP</span>
+    <span class="badge b-type">${pick.type}</span>`;
+  document.getElementById('spinResult').classList.add('show');
+}
+
+function acceptSpinQuest() {
+  if (!spinResult) return;
+  if (!state.completedToday.includes(spinResult.id)) {
+    showTab('quests', document.querySelector('.tab'));
+    // Highlight that quest briefly
+    setTimeout(() => {
+      currentFilter = 'all';
+      document.querySelectorAll('.filter-btn')[0].classList.add('active');
+      document.querySelectorAll('.filter-btn').forEach((b,i) => { if(i>0) b.classList.remove('active'); });
+      renderQuests();
+    }, 100);
+  }
+}
+
+// ─────────────────────────────────────────────
+// HISTORY
+// ─────────────────────────────────────────────
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  if (!state.history || state.history.length === 0) {
+    list.innerHTML = '<div class="history-empty">No completed quests yet.<br>Start your adventure!</div>';
+    return;
+  }
+  list.innerHTML = state.history.slice(0, 50).map(h => `
+    <div class="history-item">
+      <div class="history-emoji">${h.icon}</div>
+      <div class="history-info">
+        <div class="history-name">${h.name}</div>
+        <div class="history-date">${h.date}</div>
+      </div>
+      <div class="history-xp">+${h.xp}</div>
+    </div>`).join('');
+}
+
+// ─────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ─────────────────────────────────────────────
+// GO
+// ─────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
